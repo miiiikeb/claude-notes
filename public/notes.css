@@ -236,6 +236,11 @@
   .editor-preview-pane { min-height: 200px; }
 }
 
+/* ── Note detail nav arrows ──────────────────────────────────────────── */
+.detail-nav-arrows { display: flex; gap: 0.15rem; }
+.detail-nav-arrows .btn { font-size: 1.1rem; padding: 0.2rem 0.55rem; line-height: 1; }
+.detail-nav-arrows .btn:disabled { opacity: 0.3; cursor: default; }
+
 /* ── Note detail ─────────────────────────────────────────────────────── */
 .note-detail-header { margin-bottom: 1.25rem; }
 .note-detail-meta   { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }

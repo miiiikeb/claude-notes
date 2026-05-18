@@ -25,10 +25,17 @@
       .replace(/&gt;&gt;&gt;/g, '</mark>');
   }
 
+  function noteDetailHash(id) {
+    const qs = [];
+    if (activeFilter) qs.push('type=' + activeFilter);
+    if (activeTag)    qs.push('tag=' + encodeURIComponent(activeTag));
+    return 'noteDetail/' + id + (qs.length ? '?' + qs.join('&') : '');
+  }
+
   function wireRows(list) {
     list.querySelectorAll('.note-row').forEach(row => {
-      row.addEventListener('click', () => { location.hash = 'noteDetail/' + row.dataset.id; });
-      row.addEventListener('keydown', e => { if (e.key === 'Enter') location.hash = 'noteDetail/' + row.dataset.id; });
+      row.addEventListener('click', () => { location.hash = noteDetailHash(row.dataset.id); });
+      row.addEventListener('keydown', e => { if (e.key === 'Enter') location.hash = noteDetailHash(row.dataset.id); });
     });
   }
 

@@ -2,6 +2,9 @@
 
 (function () {
   let currentNote = null;
+  let prevNoteId  = null;
+  let nextNoteId  = null;
+  let currentFilterQs = '';
 
   // ── Tasks (wired in #5) ───────────────────────────────────────────────────
 
@@ -102,11 +105,51 @@
     };
   }
 
+  // ── Prev / next ───────────────────────────────────────────────────────────
+
+  function parseHash() {
+    const raw = location.hash.slice(1); // e.g. 'noteDetail/42?type=meeting&tag=work'
+    const [pathPart, qsPart] = raw.split('?');
+    const id = pathPart.split('/')[1];
+    const params = new URLSearchParams(qsPart || '');
+    return { id, type: params.get('type') || '', tag: params.get('tag') || '' };
+  }
+
+  function buildFilterQs(type, tag) {
+    const qs = [];
+    if (type) qs.push('type=' + type);
+    if (tag)  qs.push('tag=' + encodeURIComponent(tag));
+    return qs.join('&');
+  }
+
+  function noteDetailHash(id) {
+    return 'noteDetail/' + id + (currentFilterQs ? '?' + currentFilterQs : '');
+  }
+
+  async function loadAdjacentNotes(id, type, tag) {
+    prevNoteId = null;
+    nextNoteId = null;
+    try {
+      let qs = buildFilterQs(type, tag);
+      const notes = await api('GET', '/notes' + (qs ? '?' + qs : ''));
+      const idx = notes.findIndex(n => String(n.id) === String(id));
+      if (idx > 0)                  prevNoteId = notes[idx - 1].id;
+      if (idx >= 0 && idx < notes.length - 1) nextNoteId = notes[idx + 1].id;
+    } catch { /* ignore — buttons stay disabled */ }
+
+    const btnPrev = document.getElementById('btn-detail-prev');
+    const btnNext = document.getElementById('btn-detail-next');
+    btnPrev.disabled = !prevNoteId;
+    btnNext.disabled = !nextNoteId;
+  }
+
   // ── Main ─────────────────────────────────────────────────────────────────
 
   async function loadNoteDetail() {
-    const id = location.hash.replace('#', '').split('/')[1];
+    const { id, type, tag } = parseHash();
     if (!id) { navigate('home'); return; }
+
+    currentFilterQs = buildFilterQs(type, tag);
 
     try {
       currentNote = await api('GET', `/notes/${id}`);
@@ -133,6 +176,7 @@
       loadTasks(id),
       loadTags(id),
       setupTagInput(id),
+      loadAdjacentNotes(id, type, tag),
     ]);
   }
 
@@ -142,6 +186,23 @@
     document.getElementById('btn-detail-back').addEventListener('click', () => navigate('home'));
     document.getElementById('btn-detail-edit').addEventListener('click', () => {
       if (currentNote) location.hash = 'noteEditor/' + currentNote.id;
+    });
+
+    document.getElementById('btn-detail-prev').addEventListener('click', () => {
+      if (prevNoteId) location.hash = noteDetailHash(prevNoteId);
+    });
+    document.getElementById('btn-detail-next').addEventListener('click', () => {
+      if (nextNoteId) location.hash = noteDetailHash(nextNoteId);
+    });
+
+    document.addEventListener('keydown', e => {
+      const tag = document.activeElement?.tagName;
+      const editable = document.activeElement?.isContentEditable;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || editable) return;
+      const page = document.getElementById('page-noteDetail');
+      if (!page || page.style.display === 'none') return;
+      if (e.key === '[' && prevNoteId) { e.preventDefault(); location.hash = noteDetailHash(prevNoteId); }
+      if (e.key === ']' && nextNoteId) { e.preventDefault(); location.hash = noteDetailHash(nextNoteId); }
     });
     const addTaskForm   = document.getElementById('detail-task-add-form');
     const addTaskTitle  = document.getElementById('detail-new-task-title');

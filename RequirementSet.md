@@ -108,6 +108,7 @@ Authentication, sessions, admin user management, and GitHub Issues integration a
 - Shows a linked tasks section (populated in #5) and a tags section (populated in #8).
 - Tags can be added by typing into an inline input (Enter to confirm) and removed with a × button.
 - Clicking a note in the list navigates to the detail view.
+- **Prev / Next navigation:** ‹ and › buttons in the header step through notes ordered by `updated_at` desc (same as the notes list). The active type/tag filter from the list is preserved — prev/next steps through the filtered set. Previous is disabled on the most-recently-updated note; Next is disabled on the oldest. Navigating updates the URL hash so the back button works. Keyboard shortcuts `[` and `]` also trigger prev/next when focus is not in a text field.
 
 ---
 
