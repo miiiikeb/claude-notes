@@ -1,5 +1,8 @@
 services:
   app:
+    extends:
+      file: std-platform/docker-compose.base.yml
+      service: base
     build: .
     ports:
       - "3005:3000"
