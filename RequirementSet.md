@@ -1,5 +1,7 @@
 # Requirements — Notes
 
+_2026-08-28: Security fix — the published container port is now bound to `127.0.0.1` in `docker-compose.yml`. Docker inserts its DNAT rules ahead of ufw, so publishing on `0.0.0.0` exposed the app, and `POST /api/auth/request-otp` with it, on plain HTTP past the firewall. Applied by hand on the VPS on 24 August 2026; recorded here because `deploy.sh` rsyncs `docker-compose.yml` and would otherwise undo it. No functional requirement changes._
+
 _2026-05-28: Infrastructure change — GITHUB_TOKEN is now injected from /opt/shared/github-token.env via Docker Compose extends; removed from per-app .env. No functional requirement changes._
 
 _2026-05-15: Security fix — markdown output is now sanitized via DOMPurify before rendering to prevent stored XSS. No functional requirement changes._

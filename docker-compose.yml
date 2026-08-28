@@ -5,7 +5,13 @@ services:
       service: base
     build: .
     ports:
-      - "3005:3000"
+      # LOOPBACK, DELIBERATELY. Docker inserts its own DNAT rules ahead of ufw's
+      # INPUT chain, so a port published on 0.0.0.0 answers from the public
+      # internet whatever the firewall says — plain HTTP, bypassing Cloudflare
+      # and TLS. Found across all five apps on 24 August 2026 and fixed on the
+      # box by hand; it lives here because deploy.sh rsyncs this file over the
+      # box's copy and would otherwise undo it. nginx proxies to localhost.
+      - "127.0.0.1:3005:3000"
     volumes:
       - app-data:/app/data
       - /opt/notes/.env:/app/.env:ro
