@@ -21,5 +21,8 @@ export TEST_CMD="npm test"
 export NGINX_CONF="deploy/nginx.conf"
 export NGINX_SITE="notes.onemorepeppy.com"
 export GITHUB_REPO="miiiikeb/claude-notes"
-export CACHE_BUST_FILES="home.js noteEditor.js noteDetail.js tasks.js marked.min.js dompurify.min.js quill.min.js quill.snow.css turndown.min.js notes.css"
+# The platform assets are here too. They are the ones a project forgets, because
+# they are not in its own tree — and an unversioned asset is served stale for four
+# hours by Cloudflare, whose browser TTL overrides the origin's no-cache.
+export CACHE_BUST_FILES="home.js noteEditor.js noteDetail.js tasks.js marked.min.js dompurify.min.js quill.min.js quill.snow.css turndown.min.js notes.css style.css:std-platform/public/style.css app.js:std-platform/public/app.js admin.js:std-platform/public/admin.js"
 # export SMOKE_TEST_CMD="node -e \"require('http').get('http://localhost:3000/api/auth/me', r => process.exit(r.statusCode === 401 ? 0 : 1))\""
