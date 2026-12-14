@@ -1,5 +1,7 @@
 # Requirements — Notes
 
+_2026-12-14: Security maintenance — runtime moved from Node 20 (end of life) to Node 22, `better-sqlite3` 9 → 11, non-breaking dependency fixes applied, and pre-deploy database snapshots (`backups/`) kept out of the Docker image. No functional requirement changes._
+
 _2026-08-28: Bug fix — the platform assets (`style.css`, `app.js`, `admin.js`) are now cache-busted with the project's own files. They carried no `?v=` stamp, so Cloudflare's 4-hour browser cache TTL served them stale after a deploy. No functional requirement changes._
 
 _2026-08-28: Security fix — the published container port is now bound to `127.0.0.1` in `docker-compose.yml`. Docker inserts its DNAT rules ahead of ufw, so publishing on `0.0.0.0` exposed the app, and `POST /api/auth/request-otp` with it, on plain HTTP past the firewall. Applied by hand on the VPS on 24 August 2026; recorded here because `deploy.sh` rsyncs `docker-compose.yml` and would otherwise undo it. No functional requirement changes._
